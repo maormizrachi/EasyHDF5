@@ -3,6 +3,7 @@
 
 #include <iostream>
 #include <hdf5.h>
+#include <H5Cpp.h>
 #include <vector>
 #include <array>
 #include <string>
@@ -73,6 +74,17 @@ namespace HDF5Utils
         static hid_t get() { return T::CreateHDF5CompType(); }
     };
 
+    /** Copy a compound datatype into an owned HDF5 ID that outlives I/O calls. */
+    template<typename T>
+    HID CreateOwnedCompType()
+    {
+        auto type = CompTypeCreator<T>::get();
+        if constexpr(std::is_same_v<std::decay_t<decltype(type)>, hid_t>)
+            return HID(H5Tcopy(type));
+        else
+            return HID(H5Tcopy(type.getId()));
+    }
+
     /** Maps C++ scalar types to HDF5 predefined type IDs. Returned IDs are predefined constants; caller must NOT close. */
     template<typename T>
     struct HDF5Type
@@ -82,6 +94,7 @@ namespace HDF5Utils
     template<> struct HDF5Type<double> { static hid_t value() { return H5T_NATIVE_DOUBLE; } };
     template<> struct HDF5Type<float> { static hid_t value() { return H5T_NATIVE_FLOAT; } };
     template<> struct HDF5Type<int> { static hid_t value() { return H5T_NATIVE_INT; } };
+    template<> struct HDF5Type<unsigned char> { static hid_t value() { return H5T_NATIVE_UCHAR; } };
     template<> struct HDF5Type<long> { static hid_t value() { return H5T_NATIVE_LONG; } };
     template<> struct HDF5Type<size_t> { static hid_t value() { return H5T_NATIVE_ULLONG; } };
     template<> struct HDF5Type<unsigned long long> { static hid_t value() { return H5T_NATIVE_ULLONG; } };

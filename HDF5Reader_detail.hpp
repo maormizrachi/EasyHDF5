@@ -24,9 +24,13 @@ namespace HDF5Reader_detail
         }
         else
         {
+            HDF5Utils::HID owned_mem_type;
             hid_t mem_type;
             if constexpr(HDF5Utils::HasCompType<T>::value)
-                mem_type = HDF5Utils::CompTypeCreator<T>::get();
+            {
+                owned_mem_type = HDF5Utils::CreateOwnedCompType<T>();
+                mem_type = owned_mem_type;
+            }
             else
                 mem_type = HDF5Utils::HDF5Type<T>::value();
             H5Dread(dataset_id, mem_type, H5S_ALL, H5S_ALL, H5P_DEFAULT, &data);
@@ -95,9 +99,13 @@ namespace HDF5Reader_detail
             else
             {
                 std::vector<Scalar> flat(total);
+                HDF5Utils::HID owned_mem_type;
                 hid_t mem_type;
                 if constexpr(HDF5Utils::HasCompType<Scalar>::value)
-                    mem_type = HDF5Utils::CompTypeCreator<Scalar>::get();
+                {
+                    owned_mem_type = HDF5Utils::CreateOwnedCompType<Scalar>();
+                    mem_type = owned_mem_type;
+                }
                 else
                     mem_type = HDF5Utils::HDF5Type<Scalar>::value();
                 H5Dread(dataset_id, mem_type, H5S_ALL, H5S_ALL, H5P_DEFAULT, flat.data());
@@ -138,9 +146,13 @@ namespace HDF5Reader_detail
                 total *= dims[i];
             }
             HDF5Utils::ContainerResize(data, total);
+            HDF5Utils::HID owned_mem_type;
             hid_t mem_type;
             if constexpr(HDF5Utils::HasCompType<T>::value)
-                mem_type = HDF5Utils::CompTypeCreator<T>::get();
+            {
+                owned_mem_type = HDF5Utils::CreateOwnedCompType<T>();
+                mem_type = owned_mem_type;
+            }
             else
                 mem_type = HDF5Utils::HDF5Type<T>::value();
             if(not data.empty())

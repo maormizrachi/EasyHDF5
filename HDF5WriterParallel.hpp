@@ -84,9 +84,13 @@ void HDF5WriterParallel::WriteSlice(const std::string &path, const Container &da
     }
     else
     {
+        HDF5Utils::HID owned_mem_type;
         hid_t mem_type;
         if constexpr(HDF5Utils::HasCompType<T>::value)
-            mem_type = HDF5Utils::CompTypeCreator<T>::get();
+        {
+            owned_mem_type = HDF5Utils::CreateOwnedCompType<T>();
+            mem_type = owned_mem_type;
+        }
         else
             mem_type = HDF5Utils::HDF5Type<T>::value();
 

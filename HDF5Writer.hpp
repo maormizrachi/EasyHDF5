@@ -126,10 +126,12 @@ void HDF5Writer::WriteSlice(const std::string &path, const Container &data, size
     }
     else
     {
+        HDF5Utils::HID owned_mem_type;
         hid_t mem_type;
         if constexpr(HDF5Utils::HasCompType<T>::value)
         {
-            mem_type = HDF5Utils::CompTypeCreator<T>::get();
+            owned_mem_type = HDF5Utils::CreateOwnedCompType<T>();
+            mem_type = owned_mem_type;
         }
         else
         {
