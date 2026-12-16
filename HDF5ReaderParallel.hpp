@@ -42,7 +42,9 @@ private:
     std::string prefix_;
     bool closed_ = false;
 
-    void readElementImpl(const std::string &fullPath, auto &data) const;
+    // C++17 template declaration (replaces C++20 abbreviated auto parameter for icpx).
+    template<typename T>
+    void readElementImpl(const std::string &fullPath, T &data) const;
 };
 
 template<typename T>
